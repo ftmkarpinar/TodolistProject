@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taskflow — Premium Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Shader Background Canvas -->
+  <canvas id="shader-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Karma Float Animation Container -->
+  <div id="karma-floats" class="karma-floats"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell" id="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="#7c3aed"/>
+            <path d="M7 12l3 3 7-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="sidebar-logo-text">Taskflow</span>
+        </div>
+        <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" title="Collapse sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <button class="sidebar-search-btn" id="open-command-palette">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <span>Search</span>
+          <kbd>⌘K</kbd>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <ul class="sidebar-list">
+            <li class="sidebar-item" data-view="inbox" id="nav-inbox">
+              <button class="sidebar-link active">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3H10l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+                <span>Inbox</span>
+                <span class="sidebar-badge" id="inbox-count">0</span>
+              </button>
+            </li>
+            <li class="sidebar-item" data-view="today" id="nav-today">
+              <button class="sidebar-link">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Today</span>
+                <span class="sidebar-badge sidebar-badge--accent" id="today-count">0</span>
+              </button>
+            </li>
+            <li class="sidebar-item" data-view="upcoming" id="nav-upcoming">
+              <button class="sidebar-link">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span>Upcoming</span>
+              </button>
+            </li>
+            <li class="sidebar-item" data-view="overdue" id="nav-overdue">
+              <button class="sidebar-link">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span>Overdue</span>
+                <span class="sidebar-badge sidebar-badge--danger" id="overdue-count" style="display:none">0</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-header">
+            <span>Projects</span>
+            <button class="sidebar-section-btn" id="add-project-btn" title="Add project">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <ul class="sidebar-list" id="projects-list">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-header">
+            <span>Labels</span>
+          </div>
+          <ul class="sidebar-list" id="labels-list">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="karma-widget">
+          <div class="karma-widget-top">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span id="karma-level">Beginner</span>
+            <span id="karma-points" class="karma-points">0 pts</span>
+          </div>
+          <div class="karma-bar-bg">
+            <div class="karma-bar-fill" id="karma-bar-fill" style="width:0%"></div>
+          </div>
+          <div class="karma-streak">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span id="streak-count">0 day streak</span>
+          </div>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button class="icon-btn" id="theme-toggle-btn" title="Toggle theme">
+            <svg id="theme-icon-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="theme-icon-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <button class="icon-btn" id="settings-btn" title="Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+
+      <!-- Main Header -->
+      <header class="main-header">
+        <div class="main-header-left">
+          <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="main-title" id="main-title">Inbox</h1>
+        </div>
+        <div class="main-header-right">
+          <div class="view-switcher">
+            <button class="view-btn active" data-view-type="list" title="List view">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+            <button class="view-btn" data-view-type="board" title="Board view">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </button>
+            <button class="view-btn" data-view-type="calendar" title="Calendar view">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
+            <button class="view-btn" data-view-type="dashboard" title="Dashboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3z"/><path d="M14 3h7v7h-7z"/><path d="M14 14h7v7h-7z"/><path d="M3 14h7v7H3z"/></svg>
+            </button>
+          </div>
+          <button class="btn btn-primary" id="quick-add-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Task
+          </button>
+        </div>
+      </header>
+
+      <!-- View Container -->
+      <div class="view-container" id="view-container">
+
+        <!-- List View -->
+        <div class="view view--list active" id="view-list">
+          <div class="task-list-container" id="task-list-container">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Board View -->
+        <div class="view view--board" id="view-board">
+          <div class="kanban-board" id="kanban-board">
+            <div class="kanban-column" data-status="todo">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">To Do</span>
+                <span class="kanban-column-count" id="board-todo-count">0</span>
+              </div>
+              <div class="kanban-cards" id="kanban-todo"></div>
+              <button class="kanban-add-btn" data-status="todo">+ Add task</button>
+            </div>
+            <div class="kanban-column" data-status="in-progress">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">In Progress</span>
+                <span class="kanban-column-count" id="board-progress-count">0</span>
+              </div>
+              <div class="kanban-cards" id="kanban-in-progress"></div>
+              <button class="kanban-add-btn" data-status="in-progress">+ Add task</button>
+            </div>
+            <div class="kanban-column" data-status="blocked">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">Blocked</span>
+                <span class="kanban-column-count" id="board-blocked-count">0</span>
+              </div>
+              <div class="kanban-cards" id="kanban-blocked"></div>
+              <button class="kanban-add-btn" data-status="blocked">+ Add task</button>
+            </div>
+            <div class="kanban-column" data-status="done">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">Done</span>
+                <span class="kanban-column-count" id="board-done-count">0</span>
+              </div>
+              <div class="kanban-cards" id="kanban-done"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="view view--calendar" id="view-calendar">
+          <div class="calendar-header">
+            <button class="icon-btn" id="cal-prev">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <h2 class="calendar-title" id="calendar-title">June 2026</h2>
+            <button class="icon-btn" id="cal-next">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="calendar-grid-header">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div class="view view--dashboard" id="view-dashboard">
+          <div class="dashboard-grid">
+            <div class="stat-card">
+              <div class="stat-card-icon stat-card-icon--blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div class="stat-card-content">
+                <div class="stat-card-value" id="stat-today">0</div>
+                <div class="stat-card-label">Tasks Due Today</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon stat-card-icon--green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="stat-card-content">
+                <div class="stat-card-value" id="stat-completed">0</div>
+                <div class="stat-card-label">Completed Today</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon stat-card-icon--purple">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <div class="stat-card-content">
+                <div class="stat-card-value" id="stat-karma">0</div>
+                <div class="stat-card-label">Karma Points</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon stat-card-icon--orange">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </div>
+              <div class="stat-card-content">
+                <div class="stat-card-value" id="stat-streak">0</div>
+                <div class="stat-card-label">Day Streak</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-row">
+            <div class="dashboard-card">
+              <h3 class="dashboard-card-title">Completion Rate</h3>
+              <div class="completion-chart">
+                <svg class="completion-ring" viewBox="0 0 120 120">
+                  <circle class="completion-ring-bg" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+                  <circle class="completion-ring-fill" id="completion-ring-fill" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-dasharray="314" stroke-dashoffset="314"/>
+                </svg>
+                <div class="completion-percentage" id="completion-percentage">0%</div>
+              </div>
+            </div>
+
+            <div class="dashboard-card dashboard-card--wide">
+              <h3 class="dashboard-card-title">Tasks by Priority</h3>
+              <div class="priority-bars" id="priority-bars">
+                <div class="priority-bar-row">
+                  <span class="priority-label p1">P1</span>
+                  <div class="priority-bar-bg"><div class="priority-bar-fill p1-fill" id="p1-bar" style="width:0%"></div></div>
+                  <span class="priority-bar-count" id="p1-count">0</span>
+                </div>
+                <div class="priority-bar-row">
+                  <span class="priority-label p2">P2</span>
+                  <div class="priority-bar-bg"><div class="priority-bar-fill p2-fill" id="p2-bar" style="width:0%"></div></div>
+                  <span class="priority-bar-count" id="p2-count">0</span>
+                </div>
+                <div class="priority-bar-row">
+                  <span class="priority-label p3">P3</span>
+                  <div class="priority-bar-bg"><div class="priority-bar-fill p3-fill" id="p3-bar" style="width:0%"></div></div>
+                  <span class="priority-bar-count" id="p3-count">0</span>
+                </div>
+                <div class="priority-bar-row">
+                  <span class="priority-label p4">P4</span>
+                  <div class="priority-bar-bg"><div class="priority-bar-fill p4-fill" id="p4-bar" style="width:0%"></div></div>
+                  <span class="priority-bar-count" id="p4-count">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-card">
+            <h3 class="dashboard-card-title">Projects Overview</h3>
+            <div class="projects-overview" id="projects-overview"></div>
+          </div>
+        </div>
+
+      </div><!-- end view-container -->
+    </main>
+
+    <!-- Task Detail Panel -->
+    <aside class="task-panel" id="task-panel">
+      <div class="task-panel-header">
+        <h3 class="task-panel-title" id="task-panel-title">Task Details</h3>
+        <button class="icon-btn" id="close-task-panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="task-panel-body" id="task-panel-body">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+
+  </div><!-- end app-shell -->
+
+  <!-- Quick Add Modal -->
+  <div class="modal-overlay" id="quick-add-overlay">
+    <div class="quick-add-modal" id="quick-add-modal">
+      <div class="quick-add-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <input type="text" id="quick-add-input" class="quick-add-input" placeholder='Add task... try "Buy milk tomorrow p2 @errands"' autocomplete="off" />
+      </div>
+      <div class="quick-add-chips" id="quick-add-chips"></div>
+      <div class="quick-add-footer">
+        <div class="quick-add-meta">
+          <button class="meta-btn" id="qa-project-btn" title="Project">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span id="qa-project-label">Inbox</span>
+          </button>
+          <button class="meta-btn" id="qa-date-btn" title="Due date">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="qa-date-label">Due date</span>
+          </button>
+          <button class="meta-btn" id="qa-priority-btn" title="Priority">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15v4"/><path d="M7 10v9"/><path d="M11 13v6"/><path d="M15 8v11"/><path d="M19 4v15"/></svg>
+            <span id="qa-priority-label">Priority</span>
+          </button>
+        </div>
+        <div class="quick-add-actions">
+          <button class="btn btn-ghost" id="quick-add-cancel">Cancel</button>
+          <button class="btn btn-primary" id="quick-add-submit">Add Task</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="modal-overlay" id="command-palette-overlay">
+    <div class="command-palette" id="command-palette">
+      <div class="command-palette-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="command-input" class="command-input" placeholder="Search actions, tasks, projects..." autocomplete="off" />
+        <kbd>Esc</kbd>
+      </div>
+      <div class="command-results" id="command-results">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Overlay -->
+  <div class="modal-overlay" id="shortcuts-overlay">
+    <div class="shortcuts-modal">
+      <div class="shortcuts-modal-header">
+        <h2>Keyboard Shortcuts</h2>
+        <button class="icon-btn" id="close-shortcuts">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="shortcuts-section">
+          <h3>General</h3>
+          <div class="shortcut-row"><span>Quick add task</span><kbd>Q</kbd></div>
+          <div class="shortcut-row"><span>Command palette</span><div><kbd>⌘</kbd><kbd>K</kbd></div></div>
+          <div class="shortcut-row"><span>New task</span><div><kbd>⌘</kbd><kbd>N</kbd></div></div>
+          <div class="shortcut-row"><span>Show shortcuts</span><kbd>?</kbd></div>
+          <div class="shortcut-row"><span>Close / Deselect</span><kbd>Esc</kbd></div>
+        </div>
+        <div class="shortcuts-section">
+          <h3>Navigation</h3>
+          <div class="shortcut-row"><span>Go to Today</span><div><kbd>G</kbd><kbd>T</kbd></div></div>
+          <div class="shortcut-row"><span>Go to Upcoming</span><div><kbd>G</kbd><kbd>U</kbd></div></div>
+          <div class="shortcut-row"><span>Go to Inbox</span><div><kbd>G</kbd><kbd>I</kbd></div></div>
+          <div class="shortcut-row"><span>Navigate tasks</span><div><kbd>↑</kbd><kbd>↓</kbd></div></div>
+        </div>
+        <div class="shortcuts-section">
+          <h3>Views</h3>
+          <div class="shortcut-row"><span>List view</span><div><kbd>V</kbd><kbd>L</kbd></div></div>
+          <div class="shortcut-row"><span>Board view</span><div><kbd>V</kbd><kbd>B</kbd></div></div>
+          <div class="shortcut-row"><span>Calendar view</span><div><kbd>V</kbd><kbd>C</kbd></div></div>
+        </div>
+        <div class="shortcuts-section">
+          <h3>Task Actions</h3>
+          <div class="shortcut-row"><span>Complete task</span><kbd>Space</kbd></div>
+          <div class="shortcut-row"><span>Edit title</span><kbd>E</kbd></div>
+          <div class="shortcut-row"><span>Set priority</span><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></div></div>
+          <div class="shortcut-row"><span>Set due date</span><kbd>D</kbd></div>
+          <div class="shortcut-row"><span>Delete task</span><kbd>Del</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Project Modal -->
+  <div class="modal-overlay" id="add-project-overlay">
+    <div class="small-modal">
+      <div class="small-modal-header">
+        <h3>New Project</h3>
+        <button class="icon-btn" id="close-add-project">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="small-modal-body">
+        <input type="text" id="new-project-name" class="form-input" placeholder="Project name..." />
+        <div class="color-picker">
+          <span class="color-picker-label">Color:</span>
+          <div class="color-swatches" id="color-swatches">
+            <button class="color-swatch active" data-color="#7c3aed" style="background:#7c3aed"></button>
+            <button class="color-swatch" data-color="#22c55e" style="background:#22c55e"></button>
+            <button class="color-swatch" data-color="#3b82f6" style="background:#3b82f6"></button>
+            <button class="color-swatch" data-color="#ef4444" style="background:#ef4444"></button>
+            <button class="color-swatch" data-color="#f97316" style="background:#f97316"></button>
+            <button class="color-swatch" data-color="#eab308" style="background:#eab308"></button>
+            <button class="color-swatch" data-color="#ec4899" style="background:#ec4899"></button>
+            <button class="color-swatch" data-color="#14b8a6" style="background:#14b8a6"></button>
+          </div>
+        </div>
+      </div>
+      <div class="small-modal-footer">
+        <button class="btn btn-ghost" id="cancel-add-project">Cancel</button>
+        <button class="btn btn-primary" id="confirm-add-project">Create Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pomodoro Widget -->
+  <div class="pomodoro-widget" id="pomodoro-widget">
+    <div class="pomodoro-header">
+      <span class="pomodoro-state-label" id="pomo-state-label">Focus</span>
+      <div class="pomodoro-header-actions">
+        <button class="icon-btn pomodoro-minimize-btn" id="pomo-minimize">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="pomodoro-body" id="pomo-body">
+      <div class="pomodoro-ring-container">
+        <svg class="pomodoro-ring" viewBox="0 0 120 120">
+          <circle class="pomodoro-ring-bg" cx="60" cy="60" r="50" fill="none" stroke-width="6"/>
+          <circle class="pomodoro-ring-fill" id="pomo-ring-fill" cx="60" cy="60" r="50" fill="none" stroke-width="6" stroke-dasharray="314" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="pomodoro-time" id="pomo-time">25:00</div>
+      </div>
+      <div class="pomodoro-sessions" id="pomo-sessions">
+        <span class="pomo-dot pomo-dot--empty"></span>
+        <span class="pomo-dot pomo-dot--empty"></span>
+        <span class="pomo-dot pomo-dot--empty"></span>
+        <span class="pomo-dot pomo-dot--empty"></span>
+      </div>
+      <div class="pomodoro-task-label" id="pomo-task-label">No task selected</div>
+      <div class="pomodoro-controls">
+        <button class="icon-btn pomo-btn" id="pomo-reset" title="Reset">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.68"/></svg>
+        </button>
+        <button class="pomo-play-btn" id="pomo-play">
+          <svg id="pomo-play-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg id="pomo-pause-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="icon-btn pomo-btn" id="pomo-skip" title="Skip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/shader-background.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/nlp.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/dragdrop.js"></script>
+  <script src="js/pomodoro.js"></script>
+  <script src="js/gamification.js"></script>
+  <script src="js/keyboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
